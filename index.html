@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GOLF LOG</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0d1208;
+    --surface: #141a0e;
+    --surface2: #1a2212;
+    --accent: #a8d060;
+    --accent2: #d4a843;
+    --text: #e8f0d8;
+    --muted: #4a5c38;
+    --border: #1e2a16;
+    --red: #e05050;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* bg texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background: radial-gradient(ellipse at 20% 50%, rgba(168,208,96,0.04) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(212,168,67,0.03) 0%, transparent 50%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header {
+    position: relative;
+    z-index: 1;
+    padding: 32px 20px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .header-top {
+    display: flex;
+    align-items: flex-end;
+    gap: 12px;
+    margin-bottom: 4px;
+  }
+
+  header h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 56px;
+    font-weight: 700;
+    color: var(--accent);
+    line-height: 1;
+    letter-spacing: 2px;
+  }
+
+  .header-icon {
+    font-size: 28px;
+    margin-bottom: 4px;
+  }
+
+  header p {
+    font-size: 10px;
+    color: var(--muted);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+  }
+
+  /* Nav tabs */
+  .nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+
+  .nav-tab {
+    background: var(--bg);
+    padding: 14px 8px;
+    text-align: center;
+    font-size: 10px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .nav-tab.active {
+    background: var(--surface);
+    color: var(--accent);
+    border-bottom: 2px solid var(--accent);
+  }
+
+  .nav-tab:hover:not(.active) { color: var(--text); }
+
+  /* Stats */
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-bottom: 1px solid var(--border);
+    position: relative;
+    z-index: 1;
+  }
+
+  .stat {
+    background: var(--bg);
+    padding: 12px 8px;
+    text-align: center;
+  }
+
+  .stat-val {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 26px;
+    font-weight: 600;
+    color: var(--accent2);
+  }
+
+  .stat-lbl {
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    margin-top: 2px;
+  }
+
+  /* Main content */
+  main {
+    position: relative;
+    z-index: 1;
+    max-width: 480px;
+    margin: 0 auto;
+    padding: 0 16px 100px;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 24px 0 14px;
+    letter-spacing: 1px;
+  }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    margin-bottom: 10px;
+  }
+
+  /* Form */
+  .form-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .form-group { display: flex; flex-direction: column; gap: 5px; }
+  .form-group.full { grid-column: 1 / -1; }
+
+  label {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  input, textarea, select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 9px 11px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    border-radius: 2px;
+    outline: none;
+    transition: border-color 0.2s;
+    width: 100%;
+  }
+
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  select option { background: #141a0e; }
+  input[type="date"]::-webkit-calendar-picker-indicator { filter: invert(0.3); }
+  textarea { resize: none; height: 80px; line-height: 1.6; font-size: 11px; }
+
+  .btn {
+    width: 100%;
+    padding: 12px;
+    border: none;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 20px;
+    font-weight: 600;
+    letter-spacing: 3px;
+    cursor: pointer;
+    border-radius: 2px;
+    transition: opacity 0.2s, transform 0.1s;
+    margin-top: 4px;
+  }
+
+  .btn-green { background: var(--accent); color: #0d1208; }
+  .btn-gold { background: var(--accent2); color: #0d1208; }
+  .btn:hover { opacity: 0.85; }
+  .btn:active { transform: scale(0.98); }
+
+  /* Coach notes */
+  .lesson-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent2);
+    border-radius: 4px;
+    padding: 14px 16px;
+    margin-bottom: 8px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .lesson-date {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 2px;
+    margin-bottom: 8px;
+  }
+
+  .lesson-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent2);
+    margin-bottom: 10px;
+  }
+
+  .point-list { list-style: none; }
+
+  .point-item {
+    display: flex;
+    gap: 8px;
+    padding: 5px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 11px;
+    color: #b0c898;
+    line-height: 1.5;
+  }
+
+  .point-item:last-child { border-bottom: none; }
+
+  .point-cat {
+    font-size: 8px;
+    color: var(--muted);
+    letter-spacing: 1px;
+    background: var(--surface2);
+    padding: 2px 5px;
+    border-radius: 2px;
+    white-space: nowrap;
+    align-self: flex-start;
+    margin-top: 1px;
+  }
+
+  /* Practice log */
+  .session-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--accent);
+    border-radius: 4px;
+    padding: 12px 14px;
+    margin-bottom: 8px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .session-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+
+  .session-date {
+    font-size: 9px;
+    color: var(--muted);
+    letter-spacing: 1px;
+  }
+
+  .session-score {
+    display: flex;
+    gap: 6px;
+  }
+
+  .score-badge {
+    font-size: 10px;
+    padding: 2px 8px;
+    border-radius: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  .score-badge.shots { background: rgba(168,208,96,0.1); color: var(--accent); }
+  .score-badge.dist { background: rgba(212,168,67,0.1); color: var(--accent2); }
+
+  .session-focus {
+    font-size: 11px;
+    color: #8aaa6a;
+    line-height: 1.5;
+    margin-bottom: 6px;
+  }
+
+  .session-feeling {
+    display: flex;
+    gap: 4px;
+  }
+
+  .feeling-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--border);
+  }
+
+  .feeling-dot.filled { background: var(--accent); }
+
+  /* AI section */
+  .ai-box {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 16px;
+    display: none;
+  }
+
+  .ai-box.visible { display: block; }
+
+  .ai-header {
+    font-size: 9px;
+    color: var(--accent);
+    letter-spacing: 3px;
+    text-transform: uppercase;
+    border-left: 2px solid var(--accent);
+    padding-left: 8px;
+    margin-bottom: 10px;
+  }
+
+  .ai-body { font-size: 12px; line-height: 1.8; color: #b0c898; }
+
+  .dots span { animation: blink 1.2s infinite; color: var(--accent); font-size: 16px; }
+  .dots span:nth-child(2) { animation-delay: 0.2s; }
+  .dots span:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes blink {
+    0%, 80%, 100% { opacity: 0.2; }
+    40% { opacity: 1; }
+  }
+
+  @keyframes fadeIn {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Checklist for pre-round */
+  .checklist { list-style: none; }
+
+  .check-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 10px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .check-item:last-child { border-bottom: none; }
+
+  .check-box {
+    width: 16px;
+    height: 16px;
+    border: 1px solid var(--muted);
+    border-radius: 2px;
+    flex-shrink: 0;
+    margin-top: 1px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .check-item.checked .check-box {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .check-item.checked .check-box::after {
+    content: '✓';
+    font-size: 10px;
+    color: #0d1208;
+    font-weight: bold;
+  }
+
+  .check-text { font-size: 11px; color: #b0c898; line-height: 1.5; }
+  .check-item.checked .check-text { color: var(--muted); text-decoration: line-through; }
+  .check-cat { font-size: 8px; color: var(--muted); letter-spacing: 1px; display: block; margin-bottom: 2px; }
+
+  .empty-state {
+    text-align: center;
+    padding: 36px 20px;
+    color: var(--muted);
+    font-size: 11px;
+    letter-spacing: 1px;
+    border: 1px dashed var(--border);
+    border-radius: 4px;
+  }
+
+  /* Mood selector */
+  .mood-row {
+    display: flex;
+    gap: 8px;
+  }
+
+  .mood-btn {
+    flex: 1;
+    padding: 8px 4px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 2px;
+    color: var(--muted);
+    font-size: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .mood-btn.selected { border-color: var(--accent); background: rgba(168,208,96,0.1); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-top">
+    <h1>GOLF LOG</h1>
+    <span class="header-icon">⛳</span>
+  </div>
+  <p>AI Practice Tracker</p>
+</header>
+
+<div class="stats-row">
+  <div class="stat">
+    <div class="stat-val" id="stat-sessions">0</div>
+    <div class="stat-lbl">SESSIONS</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="stat-shots">0</div>
+    <div class="stat-lbl">TOTAL SHOTS</div>
+  </div>
+  <div class="stat">
+    <div class="stat-val" id="stat-lessons">2</div>
+    <div class="stat-lbl">LESSONS</div>
+  </div>
+</div>
+
+<div class="nav">
+  <div class="nav-tab active" onclick="showPage('checklist')">📋 チェック</div>
+  <div class="nav-tab" onclick="showPage('session')">🏌️ 練習記録</div>
+  <div class="nav-tab" onclick="showPage('lessons')">📝 レッスンメモ</div>
+</div>
+
+<main>
+
+  <!-- PAGE 1: Pre-round checklist -->
+  <div class="page active" id="page-checklist">
+    <div class="section-title">練習前チェック</div>
+    <div class="card">
+      <ul class="checklist" id="checklist">
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">アドレス</span>クラブの先端を少し浮かせる</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">アドレス</span>ボールを少し先（左）に置く</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">アドレス</span>右肩を落として左手を伸ばす</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">アドレス</span>腹筋で体を支える感じ</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">テイクバック</span>右脇を締めて脱力、真っ直ぐ上げる</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">テイクバック</span>クラブを上まで上げる、腰を捻る（服にシワ）</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">スイング</span>横に壁がある感じで体を前に出さない</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">スイング</span>重い棒を持つ感覚、右肘を伸ばす</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">スイング</span>左足で踏ん張る、腰から捻る</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">フィニッシュ</span>左足に体重移動、右足が浮く</div>
+        </li>
+        <li class="check-item" onclick="toggleCheck(this)">
+          <div class="check-box"></div>
+          <div class="check-text"><span class="check-cat">グリップ</span>基本姿勢・グリップを確認してから打つ</div>
+        </li>
+      </ul>
+    </div>
+    <button class="btn btn-green" onclick="resetChecklist()">RESET CHECKLIST</button>
+
+    <div class="section-title">今日のAIアドバイス</div>
+    <div class="ai-box visible" id="ai-checklist">
+      <div class="ai-header">▸ AI COACH</div>
+      <div class="ai-body" id="ai-checklist-text">「今日の練習記録」を追加すると、AIがアドバイスをくれます！</div>
+    </div>
+  </div>
+
+  <!-- PAGE 2: Session log -->
+  <div class="page" id="page-session">
+    <div class="section-title">練習を記録</div>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>日付</label>
+          <input type="date" id="s-date">
+        </div>
+        <div class="form-group">
+          <label>球数</label>
+          <input type="number" id="s-shots" placeholder="100" min="0">
+        </div>
+      </div>
+      <div class="form-row">
+        <div class="form-group">
+          <label>平均飛距離 (y)</label>
+          <input type="number" id="s-dist" placeholder="150" min="0">
+        </div>
+        <div class="form-group">
+          <label>使ったクラブ</label>
+          <input type="text" id="s-club" placeholder="7番アイアン">
+        </div>
+      </div>
+      <div class="form-group full" style="margin-bottom:10px">
+        <label>今日意識したこと・気づき</label>
+        <textarea id="s-note" placeholder="腰の回転を意識したら飛距離が伸びた、右脇が開いてしまった…"></textarea>
+      </div>
+      <div class="form-group full" style="margin-bottom:12px">
+        <label>調子</label>
+        <div class="mood-row" id="mood-row">
+          <div class="mood-btn" onclick="selectMood(this,'😫')">😫</div>
+          <div class="mood-btn" onclick="selectMood(this,'😕')">😕</div>
+          <div class="mood-btn" onclick="selectMood(this,'😐')">😐</div>
+          <div class="mood-btn" onclick="selectMood(this,'😊')">😊</div>
+          <div class="mood-btn" onclick="selectMood(this,'🔥')">🔥</div>
+        </div>
+      </div>
+      <button class="btn btn-green" onclick="addSession()">RECORD SESSION</button>
+    </div>
+
+    <div class="section-title">AI フィードバック</div>
+    <div class="ai-box" id="ai-session">
+      <div class="ai-header">▸ AI COACH</div>
+      <div class="ai-body" id="ai-session-text"></div>
+    </div>
+
+    <div class="section-title">練習ログ</div>
+    <div id="session-list"><div class="empty-state">まだ記録がありません<br>最初の練習を記録しよう 🏌️</div></div>
+  </div>
+
+  <!-- PAGE 3: Lesson notes -->
+  <div class="page" id="page-lessons">
+    <div class="section-title">レッスンメモ</div>
+
+    <div class="lesson-card">
+      <div class="lesson-date">LESSON 01 · 初回</div>
+      <div class="lesson-title">基本姿勢 & テイクバック</div>
+      <ul class="point-list">
+        <li class="point-item"><span class="point-cat">基本</span>基本的な姿勢・グリップの復習</li>
+        <li class="point-item"><span class="point-cat">基本</span>テイクバックは真っ直ぐ上げる</li>
+        <li class="point-item"><span class="point-cat">基本</span>関節を曲げながら上げる</li>
+      </ul>
+    </div>
+
+    <div class="lesson-card">
+      <div class="lesson-date">LESSON 02 · 最新</div>
+      <div class="lesson-title">アドレス〜フィニッシュ 総合</div>
+      <ul class="point-list">
+        <li class="point-item"><span class="point-cat">アドレス</span>先端を少し浮かす、ボールを少し先に置く</li>
+        <li class="point-item"><span class="point-cat">アドレス</span>右肩落とす、左手は伸ばす</li>
+        <li class="point-item"><span class="point-cat">アドレス</span>腹筋で支える感じ</li>
+        <li class="point-item"><span class="point-cat">テイクバック</span>右脇締めて脱力、斜めから見る</li>
+        <li class="point-item"><span class="point-cat">テイクバック</span>クラブを上まで上げる、腰を捻る（服にシワ）</li>
+        <li class="point-item"><span class="point-cat">スイング</span>横に壁がある感じ、体が前に出ない</li>
+        <li class="point-item"><span class="point-cat">スイング</span>重い棒を持つ感じ、右肘伸ばす</li>
+        <li class="point-item"><span class="point-cat">スイング</span>左足踏ん張る、腰から捻る</li>
+        <li class="point-item"><span class="point-cat">フィニッシュ</span>左足体重、右足浮く</li>
+      </ul>
+    </div>
+
+    <div class="section-title">新しいレッスンを追加</div>
+    <div class="card">
+      <div class="form-row">
+        <div class="form-group">
+          <label>日付</label>
+          <input type="date" id="l-date">
+        </div>
+        <div class="form-group">
+          <label>タイトル</label>
+          <input type="text" id="l-title" placeholder="アイアンの打ち方">
+        </div>
+      </div>
+      <div class="form-group full" style="margin-bottom:10px">
+        <label>コーチのアドバイス</label>
+        <textarea id="l-notes" placeholder="・ポイント1&#10;・ポイント2&#10;・ポイント3"></textarea>
+      </div>
+      <button class="btn btn-gold" onclick="addLesson()">ADD LESSON NOTE</button>
+    </div>
+    <div id="lesson-list"></div>
+  </div>
+
+</main>
+
+<script>
+  let sessions = JSON.parse(localStorage.getItem('golf_sessions') || '[]');
+  let lessons = JSON.parse(localStorage.getItem('golf_lessons') || '[]');
+  let selectedMood = '';
+
+  const today = new Date().toISOString().split('T')[0];
+  document.getElementById('s-date').value = today;
+  document.getElementById('l-date').value = today;
+
+  renderAll();
+
+  function showPage(name) {
+    document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+    document.getElementById('page-' + name).classList.add('active');
+    event.target.classList.add('active');
+  }
+
+  function toggleCheck(el) {
+    el.classList.toggle('checked');
+  }
+
+  function resetChecklist() {
+    document.querySelectorAll('.check-item').forEach(el => el.classList.remove('checked'));
+  }
+
+  function selectMood(el, mood) {
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    el.classList.add('selected');
+    selectedMood = mood;
+  }
+
+  function addSession() {
+    const date = document.getElementById('s-date').value;
+    const shots = parseInt(document.getElementById('s-shots').value);
+    const dist = parseInt(document.getElementById('s-dist').value);
+    const club = document.getElementById('s-club').value.trim();
+    const note = document.getElementById('s-note').value.trim();
+
+    if (!date || !shots) { alert('日付と球数を入力してください'); return; }
+
+    const s = { date, shots, dist: dist || null, club, note, mood: selectedMood, id: Date.now() };
+    sessions.unshift(s);
+    save();
+
+    document.getElementById('s-shots').value = '';
+    document.getElementById('s-dist').value = '';
+    document.getElementById('s-club').value = '';
+    document.getElementById('s-note').value = '';
+    document.querySelectorAll('.mood-btn').forEach(b => b.classList.remove('selected'));
+    selectedMood = '';
+
+    renderAll();
+    fetchAISession(s);
+  }
+
+  function addLesson() {
+    const date = document.getElementById('l-date').value;
+    const title = document.getElementById('l-title').value.trim();
+    const notes = document.getElementById('l-notes').value.trim();
+    if (!date || !title || !notes) { alert('全て入力してください'); return; }
+
+    const l = { date, title, notes, id: Date.now() };
+    lessons.unshift(l);
+    save();
+
+    document.getElementById('l-title').value = '';
+    document.getElementById('l-notes').value = '';
+
+    renderLessons();
+  }
+
+  function save() {
+    localStorage.setItem('golf_sessions', JSON.stringify(sessions));
+    localStorage.setItem('golf_lessons', JSON.stringify(lessons));
+  }
+
+  function renderAll() {
+    renderStats();
+    renderSessions();
+    renderLessons();
+  }
+
+  function renderStats() {
+    const totalShots = sessions.reduce((s, x) => s + x.shots, 0);
+    document.getElementById('stat-sessions').textContent = sessions.length;
+    document.getElementById('stat-shots').textContent = totalShots;
+    document.getElementById('stat-lessons').textContent = 2 + lessons.length;
+  }
+
+  function renderSessions() {
+    const list = document.getElementById('session-list');
+    if (sessions.length === 0) {
+      list.innerHTML = '<div class="empty-state">まだ記録がありません<br>最初の練習を記録しよう 🏌️</div>';
+      return;
+    }
+    list.innerHTML = sessions.map(s => {
+      const ds = s.date.slice(5).replace('-', '/');
+      const yr = s.date.slice(0, 4);
+      const feeling = s.mood || '—';
+      return `<div class="session-card">
+        <div class="session-header">
+          <div class="session-date">${yr} / ${ds}</div>
+          <div class="session-score">
+            <span class="score-badge shots">${s.shots}球</span>
+            ${s.dist ? `<span class="score-badge dist">avg ${s.dist}y</span>` : ''}
+          </div>
+        </div>
+        ${s.club ? `<div class="session-focus" style="font-size:10px;color:var(--muted);margin-bottom:4px">${s.club}</div>` : ''}
+        ${s.note ? `<div class="session-focus">${s.note}</div>` : ''}
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px">
+          <div style="font-size:18px">${feeling}</div>
+        </div>
+      </div>`;
+    }).join('');
+  }
+
+  function renderLessons() {
+    const list = document.getElementById('lesson-list');
+    if (lessons.length === 0) { list.innerHTML = ''; return; }
+    list.innerHTML = lessons.map(l => {
+      const points = l.notes.split('\n').filter(p => p.trim());
+      return `<div class="lesson-card">
+        <div class="lesson-date">${l.date}</div>
+        <div class="lesson-title">${l.title}</div>
+        <ul class="point-list">
+          ${points.map(p => `<li class="point-item"><span class="point-cat">メモ</span>${p.replace(/^[・\-\*]\s*/, '')}</li>`).join('')}
+        </ul>
+      </div>`;
+    }).join('');
+  }
+
+  async function fetchAISession(s) {
+    const box = document.getElementById('ai-session');
+    const text = document.getElementById('ai-session-text');
+    box.classList.add('visible');
+    text.innerHTML = '<div style="display:flex;align-items:center;gap:8px;font-size:12px"><div class="dots"><span>●</span><span>●</span><span>●</span></div><span style="color:var(--muted)">分析中...</span></div>';
+
+    const recentSessions = sessions.slice(0, 3).map(x =>
+      `${x.date}: ${x.shots}球${x.dist ? '/avg '+x.dist+'y' : ''}${x.note ? '/'+x.note : ''}`
+    ).join('\n');
+
+    const prompt = `あなたは経験豊富なゴルフコーチです。初心者のゴルファーの練習記録を見て、具体的で実践的なアドバイスを日本語で返してください。絵文字1〜2個OK。150字以内。
+
+コーチから言われているポイント：
+- アドレス: 先端浮かす、ボール先に置く、右肩落とす、左手伸ばす、腹筋で支える
+- テイクバック: 真っ直ぐ上げる、関節曲げながら、右脇締めて脱力、上まで上げる、腰捻る
+- スイング: 横に壁ある感じ、体前に出ない、重い棒感覚、右肘伸ばす、左足踏ん張る
+- フィニッシュ: 左足体重、右足浮く、腰から捻る
+
+今日の練習:
+- 球数: ${s.shots}球
+- 平均飛距離: ${s.dist ? s.dist + 'y' : '未記録'}
+- 使用クラブ: ${s.club || '未記録'}
+- 気づき・メモ: ${s.note || 'なし'}
+- 調子: ${s.mood || '未記録'}
+
+最近の練習履歴:
+${recentSessions || 'なし'}`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-20250514',
+          max_tokens: 1000,
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+      const data = await res.json();
+      text.innerHTML = data.content?.[0]?.text || 'コメントを取得できませんでした。';
+
+      // Also update checklist page AI
+      document.getElementById('ai-checklist-text').innerHTML = data.content?.[0]?.text || '';
+    } catch(e) {
+      text.innerHTML = 'AIコーチに接続できませんでした。';
+    }
+  }
+</script>
+</body>
+</html>
